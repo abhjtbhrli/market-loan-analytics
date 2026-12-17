@@ -126,11 +126,24 @@ def load_clean_dataframe(csv_path: str | None = None) -> pd.DataFrame:
 
 def load_clean_sdl_dataframe(csv_path: str | None = None) -> pd.DataFrame:
     source_path = csv_path or SDL_CSV_PATH
-    original_df = pd.read_csv(source_path)
-    filedate = original_df.iloc[1, 3]
 
-    dataframe = pd.read_csv(source_path, header=None)
-    dataframe = dataframe.iloc[5:].copy().reset_index(drop=True)
+    with open(source_path, encoding="utf-8-sig", newline="") as f:
+        rows = list(csv.reader(f))
+
+    filedate = rows[2][3]
+
+    data_rows = []
+
+    for line_no, row in enumerate(rows[5:], start=6):
+        if not any(cell.strip() for cell in row):
+            continue
+
+        if len(row) < 6 or any(cell.strip() for cell in row[6:]):
+            raise ValueError(f"Unexpected SDL format at line {line_no}")
+
+        data_rows.append(row[:6])
+
+    dataframe = pd.DataFrame(data_rows)
     dataframe.columns = [
         "isin",
         "description",
