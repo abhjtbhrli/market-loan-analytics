@@ -80,7 +80,7 @@ PAGE_QUERY_MAP = {page_name: page_key for page_key, page_name in HOMEPAGE_LINK_M
 
 
 @st.cache_resource(show_spinner=False)
-def get_connection(_schema_version: str = DB_SCHEMA_VERSION, _source_data_version: str = ""):
+def get_connection(schema_version: str = DB_SCHEMA_VERSION, source_data_version: str = ""):
     connection = initialize_database()
     return ensure_required_tables(connection)
 
